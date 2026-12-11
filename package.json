@@ -1,0 +1,43 @@
+{
+  "name": "veyl",
+  "productName": "Veyl",
+  "version": "2.0.0",
+  "description": "Veyl — coffre-fort chiffré pour vos mots de passe, cartes et notes. Anciennement PrimePass.",
+  "author": "PrimeSyntaxTiktok",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "electron/main.js",
+  "homepage": "https://github.com/PrimeSyntaxTiktok/PrimePass",
+  "repository": { "type": "git", "url": "https://github.com/PrimeSyntaxTiktok/PrimePass.git" },
+  "scripts": {
+    "version:sync": "node scripts/sync-version.js",
+    "start": "npm run version:sync && electron .",
+    "dist:app": "npm run version:sync && electron-builder --win dir --publish never",
+    "dist:win": "npm run dist:app && powershell -NoProfile -ExecutionPolicy Bypass -File installer/build.ps1",
+    "android:sync": "npm run version:sync && npx cap sync android",
+    "serve": "python -m http.server 5180 --directory app"
+  },
+  "devDependencies": {
+    "@capacitor/android": "6.2.0",
+    "@capacitor/app": "6.0.2",
+    "@capacitor/cli": "6.2.0",
+    "@capacitor/core": "6.2.0",
+    "electron": "39.8.10",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "com.primesyntax.veyl",
+    "productName": "Veyl",
+    "executableName": "Veyl",
+    "copyright": "© PrimeSyntax — Veyl",
+    "directories": { "output": "dist", "buildResources": "build" },
+    "files": ["electron/**/*", "app/**/*", "package.json", "!app/**/*.map"],
+    "asar": true,
+    "electronLanguages": ["fr", "en-US"],
+    "win": {
+      "target": [{ "target": "dir", "arch": ["x64"] }],
+      "icon": "build/icon.ico",
+      "signAndEditExecutable": true
+    }
+  }
+}

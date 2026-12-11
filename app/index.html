@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#06060b">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Veyl — coffre-fort chiffré pour vos mots de passe, cartes et notes privées.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://apis.google.com https://www.gstatic.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.googleusercontent.com; font-src 'self'; connect-src 'self' https://*.googleapis.com https://*.google.com https://*.firebaseapp.com https://api.github.com; frame-src https://budget-master-pro-27c23.firebaseapp.com https://accounts.google.com https://apis.google.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <title>Veyl</title>
+  <link rel="icon" type="image/png" href="img/favicon.png">
+  <link rel="apple-touch-icon" href="img/icon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="titlebar" id="titlebar" aria-hidden="true"></div>
+
+  <!-- Démarrage -->
+  <section class="screen splash" id="splash">
+    <img class="splash-logo" src="img/mark.svg" alt="">
+  </section>
+
+  <!-- Connexion -->
+  <section class="screen auth" id="auth" hidden>
+    <div class="auth-wrap">
+      <div class="showcase">
+        <div class="brandline"><img src="img/mark.svg" alt=""><span>Veyl</span></div>
+        <h1>Vos secrets,<br><em>sous voile.</em></h1>
+        <ul class="perks">
+          <li><span class="ic" data-i="lock"></span>Chiffrement de bout en bout AES-256</li>
+          <li><span class="ic" data-i="finger"></span>Empreinte, visage ou code PIN</li>
+          <li><span class="ic" data-i="devices"></span>Synchronisé sur PC, Android et Web</li>
+        </ul>
+      </div>
+      <form class="card glass" id="authForm" novalidate>
+        <img class="card-logo" src="img/mark.svg" alt="">
+        <h2 id="authTitle">Connexion</h2>
+        <button type="button" class="btn google" id="googleBtn"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg><span>Continuer avec Google</span></button>
+        <div class="sep"><span>ou</span></div>
+        <div class="field"><input id="authEmail" type="email" autocomplete="username" placeholder=" " required><label for="authEmail">Adresse e-mail</label></div>
+        <div class="field pw"><input id="authPassword" type="password" autocomplete="current-password" placeholder=" " required minlength="6"><label for="authPassword">Mot de passe du compte</label><button type="button" class="eye" data-eye="authPassword" aria-label="Afficher"></button></div>
+        <div class="field pw" id="authConfirmWrap" hidden><input id="authConfirm" type="password" autocomplete="new-password" placeholder=" " minlength="6"><label for="authConfirm">Confirmer le mot de passe</label><button type="button" class="eye" data-eye="authConfirm" aria-label="Afficher"></button></div>
+        <div class="row-end"><button type="button" class="link" id="forgotBtn">Mot de passe oublié ?</button></div>
+        <button class="btn primary block" id="authSubmit">Se connecter</button>
+        <p class="msg" id="authMsg" role="alert"></p>
+        <p class="switch"><span id="authSwitchText">Pas encore de compte ?</span> <button type="button" class="link" id="authSwitch">Créer un compte</button></p>
+      </form>
+    </div>
+    <footer class="auth-foot" id="authFoot"></footer>
+  </section>
+
+  <!-- Verrou -->
+  <section class="screen lock" id="lock" hidden>
+    <div class="lock-wrap">
+      <div class="lock-orb"><img src="img/mark.svg" alt=""></div>
+      <h1 id="lockTitle">Coffre verrouillé</h1>
+      <p class="lock-id" id="lockId"></p>
+      <div id="lockBody"></div>
+      <p class="msg" id="lockMsg" role="alert"></p>
+      <div class="lock-foot">
+        <button type="button" class="link" id="lockAlt" hidden>Utiliser le mot de passe maître</button>
+        <button type="button" class="link dim" id="lockSignOut">Changer de compte</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Application -->
+  <div class="shell" id="shell" hidden>
+    <aside class="side" id="side">
+      <div class="side-brand"><img src="img/mark.svg" alt=""><span>Veyl</span></div>
+      <nav class="side-nav" id="sideNav"></nav>
+      <div class="side-foot">
+        <div class="sync" id="syncPill"></div>
+        <button class="btn ghost lockbtn" id="lockBtn"><span class="ic" data-i="lock"></span><span>Verrouiller</span></button>
+      </div>
+    </aside>
+    <main class="main" id="main"></main>
+    <nav class="tabbar" id="tabbar"></nav>
+  </div>
+
+  <div class="sheet-host" id="sheetHost"></div>
+  <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+
+  <script src="js/version.js"></script>
+  <script src="js/vendor/firebase-app-compat.js"></script>
+  <script src="js/vendor/firebase-auth-compat.js"></script>
+  <script src="js/vendor/firebase-firestore-compat.js"></script>
+  <script src="js/platform.js"></script>
+  <script src="js/vault.js"></script>
+  <script src="js/cloud.js"></script>
+  <script src="js/quick.js"></script>
+  <script src="js/icons.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

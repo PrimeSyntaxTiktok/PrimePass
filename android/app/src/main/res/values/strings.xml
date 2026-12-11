@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Veyl</string>
+    <string name="title_activity_main">Veyl</string>
+    <string name="package_name">com.primesyntax.veyl</string>
+    <string name="custom_url_scheme">com.primesyntax.veyl</string>
+</resources>

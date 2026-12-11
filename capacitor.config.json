@@ -1,0 +1,13 @@
+{
+  "appId": "com.primesyntax.veyl",
+  "appName": "Veyl",
+  "webDir": "app",
+  "android": {
+    "backgroundColor": "#06060b",
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false
+  },
+  "plugins": {
+    "SplashScreen": { "launchShowDuration": 500, "backgroundColor": "#0b0916" }
+  }
+}

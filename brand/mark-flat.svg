@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="88 100 336 336">
+  <defs>
+    <radialGradient id="tile" cx="28%" cy="18%" r="95%">
+      <stop offset="0" stop-color="#2a1f57"/>
+      <stop offset=".45" stop-color="#140f2b"/>
+      <stop offset="1" stop-color="#07060f"/>
+    </radialGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity=".34"/>
+      <stop offset=".35" stop-color="#b9a8ff" stop-opacity=".12"/>
+      <stop offset="1" stop-color="#fff" stop-opacity=".04"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="50%" cy="52%" r="50%">
+      <stop offset="0" stop-color="#7c5cff" stop-opacity=".55"/>
+      <stop offset=".55" stop-color="#5b3df0" stop-opacity=".14"/>
+      <stop offset="1" stop-color="#5b3df0" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="lo" x1="0" y1="0" x2=".35" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset=".42" stop-color="#d9d0ff"/>
+      <stop offset="1" stop-color="#9b7bff"/>
+    </linearGradient>
+    <linearGradient id="li" x1="0" y1="0" x2=".2" y2="1">
+      <stop offset="0" stop-color="#b8a4ff"/>
+      <stop offset="1" stop-color="#5a37e6"/>
+    </linearGradient>
+    <linearGradient id="ri" x1="1" y1="0" x2=".8" y2="1">
+      <stop offset="0" stop-color="#8f74ff"/>
+      <stop offset="1" stop-color="#3a1fb8"/>
+    </linearGradient>
+    <linearGradient id="ro" x1="1" y1="0" x2=".65" y2="1">
+      <stop offset="0" stop-color="#6d4ff5"/>
+      <stop offset="1" stop-color="#22137a"/>
+    </linearGradient>
+    <linearGradient id="gl" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f2fdff"/>
+      <stop offset="1" stop-color="#7ae8ff"/>
+    </linearGradient>
+    <linearGradient id="gr" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5fd4ff"/>
+      <stop offset="1" stop-color="#2b8cff"/>
+    </linearGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="9"/>
+    </filter>
+  </defs>
+  <g id="mark">
+    <!-- ombre portée lumineuse -->
+    
+    <!-- bras gauche -->
+    <path d="M104 132H147L256 404Z" fill="url(#lo)"/>
+    <path d="M147 132H190L256 300V404Z" fill="url(#li)"/>
+    <!-- bras droit -->
+    <path d="M365 132H322L256 300V404Z" fill="url(#ri)"/>
+    <path d="M408 132H365L256 404Z" fill="url(#ro)"/>
+    <!-- arête centrale -->
+    <path d="M256 300V404" stroke="#fff" stroke-opacity=".28" stroke-width="1.5"/>
+    <!-- joyau -->
+    <path d="M256 150L290 196H222Z" fill="#ffffff"/>
+    <path d="M222 196H256V250Z" fill="url(#gl)"/>
+    <path d="M290 196H256V250Z" fill="url(#gr)"/>
+    <path d="M256 150L222 196H256Z" fill="#dff9ff"/>
+  </g>
+</svg>

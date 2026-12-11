@@ -28,7 +28,7 @@ def run(*cmd):
 
 run('node', 'scripts/sync-version.js')
 run('git', 'add', '-A')
-run('git', 'commit', '-m', f'Veyl v{v}' + chr(10) * 2 + 'Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>')
+run('git', '-c', 'user.name=PrimeSyntaxTiktok', '-c', 'user.email=PrimeSyntaxTiktok@users.noreply.github.com', 'commit', '-m', f'Veyl v{v}' + chr(10) * 2 + 'Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>')
 run('git', 'tag', f'v{v}')
 run('git', 'push', 'origin', 'main')
 run('git', 'push', 'origin', f'v{v}')

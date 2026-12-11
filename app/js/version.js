@@ -1,1 +1,1 @@
-window.VEYL_VERSION = '2.0.0';
+window.VEYL_VERSION = '2.0.1';

@@ -35,8 +35,25 @@
     const g = PALETTE[hue(x.title || x.url || '?') % PALETTE.length];
     const style = `background:linear-gradient(140deg,${g[0]},${g[1]})`;
     const inner = t === 'login' ? esc(((x.title || x.url || '?').trim()[0] || '?').toUpperCase()) : I(TYPES[t] ? TYPES[t].icon : 'key');
-    return `<span class="avatar${cls ? ' ' + cls : ''}" style="${style}">${inner}</span>`;
+    const site = t === 'login' ? favHost(x.url) : '';
+    const fav = site ? `<img class="fav" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" src="${esc(FAVICON(site))}">` : '';
+    return `<span class="avatar${cls ? ' ' + cls : ''}${site && favOk.has(site) ? ' has-fav' : ''}" style="${style}">${inner}${fav}</span>`;
   }
+  /* Icône du site : récupérée automatiquement à partir de l'adresse (facultative) */
+  const FAVICON = h => `https://icons.duckduckgo.com/ip3/${encodeURIComponent(h)}.ico`;
+  const favOk = new Set();
+  function favHost(u) {
+    const h = hostOf(safeUrl(u));
+    return /^[a-z0-9.-]+\.[a-z]{2,}$/i.test(h) ? h.toLowerCase() : '';
+  }
+  document.addEventListener('load', e => {
+    const img = e.target;
+    if (!(img instanceof HTMLImageElement) || !img.classList.contains('fav')) return;
+    if (img.naturalWidth < 2) { img.remove(); return; }
+    try { favOk.add(decodeURIComponent(new URL(img.src).pathname.slice(5, -4))); } catch (err) { }
+    img.parentElement && img.parentElement.classList.add('has-fav');
+  }, true);
+  document.addEventListener('error', e => { if (e.target instanceof HTMLImageElement && e.target.classList.contains('fav')) e.target.remove(); }, true);
   function toast(text, kind) {
     const el = document.createElement('div');
     el.className = 'toast' + (kind === 'err' ? ' err' : '');
@@ -569,7 +586,7 @@
     const t = x.type || 'login';
     const rows = [];
     if (t === 'login') {
-      rows.push(row('Identifiant', x.username || ''));
+      if (x.username) rows.push(row('Identifiant', x.username));
       if (x.password) {
         const s = V.strength(x.password);
         const a = analysis();
@@ -671,7 +688,7 @@
       if (isNew) html += `<div class="types">${Object.keys(TYPES).map(t => `<button type="button" class="type${t === type ? ' on' : ''}" data-type="${t}">${I(TYPES[t].icon)}${TYPES[t].label}</button>`).join('')}</div>`;
       html += field('edTitle', type === 'wifi' ? 'Nom' : type === 'card' ? 'Nom de la carte' : type === 'note' ? 'Titre' : 'Nom du site ou service', { value: draft.title, max: 100 });
       if (type === 'login') {
-        html += field('edUrl', 'Adresse du site', { value: draft.url, type: 'url', max: 500, inputmode: 'url' });
+        html += field('edUrl', 'Adresse du site (facultatif)', { value: draft.url, type: 'url', max: 500, inputmode: 'url' });
         html += field('edUser', 'Identifiant ou e-mail', { value: draft.username, max: 250, ac: 'off' });
         html += field('edPw', 'Mot de passe', { value: draft.password, type: 'password', pw: true, mono: true, acts: pwActs }) + meterHtml('edM');
         html += field('edTotp', 'Clé 2FA (facultatif)', { value: draft.totp, max: 500, mono: true });

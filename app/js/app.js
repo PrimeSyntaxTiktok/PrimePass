@@ -51,7 +51,7 @@
     const token = gen;
     logoRun = (async () => {
       const found = new Map();
-      const todo = items.filter(x => (x.type || 'login') === 'login' && !favHost(x.url) && x.logoFor !== window.Logos.key(x.title));
+      const todo = items.filter(x => (x.type || 'login') === 'login' && !favHost(x.url) && (x.logoFor !== window.Logos.key(x.title) || (!x.logo && (x.logoV || 1) < window.Logos.VERSION)));
       for (const x of todo) {
         if (token !== gen) return;
         try { found.set(x.id, { k: window.Logos.key(x.title), d: await window.Logos.find(x.title) }); } catch (e) { /* réseau : on réessaiera */ }
@@ -60,8 +60,8 @@
       const changed = [];
       const next = items.map(x => {
         const f = found.get(x.id);
-        if (!f || window.Logos.key(x.title) !== f.k || x.logoFor === f.k) return x;
-        const y = Object.assign({}, x, { logo: f.d, logoFor: f.k });
+        if (!f || window.Logos.key(x.title) !== f.k || (x.logoFor === f.k && (x.logo || (x.logoV || 1) >= window.Logos.VERSION))) return x;
+        const y = Object.assign({}, x, { logo: f.d, logoFor: f.k, logoV: window.Logos.VERSION });
         changed.push(y);
         return y;
       });
@@ -85,7 +85,15 @@
     try { favOk.add(decodeURIComponent(new URL(img.src).pathname.slice(5, -4))); } catch (err) { }
     img.parentElement && img.parentElement.classList.add('has-fav');
   }, true);
-  document.addEventListener('error', e => { if (e.target instanceof HTMLImageElement && e.target.classList.contains('fav')) e.target.remove(); }, true);
+  document.addEventListener('error', e => {
+    const img = e.target;
+    if (!(img instanceof HTMLImageElement) || !img.classList.contains('fav')) return;
+    const n = Number(img.dataset.retry || 0);
+    if (n >= 2) { img.remove(); return; }
+    img.dataset.retry = n + 1;
+    const src = img.src;
+    setTimeout(() => { if (img.isConnected) { img.removeAttribute('src'); img.src = src + (src.includes('?') ? '&' : '?') + 'r=' + (n + 1); } }, 1500 + Math.random() * 2500 * (n + 1));
+  }, true);
   function toast(text, kind) {
     const el = document.createElement('div');
     el.className = 'toast' + (kind === 'err' ? ' err' : '');
@@ -768,7 +776,7 @@
         notes: draft.notes || '', category: cat, favorite: fav, customFields: fields, updated: Date.now(),
       };
       if (type === 'login' && draft.totp) next.totp = draft.totp.trim();
-      if (type === 'login' && x && x.logoFor === window.Logos.key(title)) { next.logo = x.logo; next.logoFor = x.logoFor; }
+      if (type === 'login' && x && x.logoFor === window.Logos.key(title)) { next.logo = x.logo; next.logoFor = x.logoFor; if (x.logoV) next.logoV = x.logoV; }
       const btn = s.el.querySelector('#edSave');
       setBusy(btn, true);
       const list = x ? items.map(i => i.id === x.id ? next : i) : items.concat(next);

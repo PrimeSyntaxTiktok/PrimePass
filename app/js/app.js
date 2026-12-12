@@ -35,13 +35,45 @@
     const g = PALETTE[hue(x.title || x.url || '?') % PALETTE.length];
     const style = `background:linear-gradient(140deg,${g[0]},${g[1]})`;
     const inner = t === 'login' ? esc(((x.title || x.url || '?').trim()[0] || '?').toUpperCase()) : I(TYPES[t] ? TYPES[t].icon : 'key');
-    const site = t === 'login' ? favHost(x.url) : '';
+    const site = t === 'login' ? (favHost(x.url) || nameLogo(x)) : '';
     const fav = site ? `<img class="fav" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" src="${esc(FAVICON(site))}">` : '';
     return `<span class="avatar${cls ? ' ' + cls : ''}${site && favOk.has(site) ? ' has-fav' : ''}" style="${style}">${inner}${fav}</span>`;
   }
   /* Icône du site : récupérée automatiquement à partir de l'adresse (facultative) */
   const FAVICON = h => `https://icons.duckduckgo.com/ip3/${encodeURIComponent(h)}.ico`;
   const favOk = new Set();
+  /* Logo trouvé automatiquement à partir du nom (mémorisé dans la fiche : logo + logoFor) */
+  function nameLogo(x) { return x.logo && x.logoFor === window.Logos.key(x.title) && /^[a-z0-9.-]+\.[a-z]{2,}$/i.test(x.logo) ? x.logo : ''; }
+  let logoRun = null, logoAgain = false;
+  function fillLogos() {
+    if (logoRun) { logoAgain = true; return logoRun; }
+    if (!key || offline) return null;
+    const token = gen;
+    logoRun = (async () => {
+      const found = new Map();
+      const todo = items.filter(x => (x.type || 'login') === 'login' && !favHost(x.url) && x.logoFor !== window.Logos.key(x.title));
+      for (const x of todo) {
+        if (token !== gen) return;
+        try { found.set(x.id, { k: window.Logos.key(x.title), d: await window.Logos.find(x.title) }); } catch (e) { /* réseau : on réessaiera */ }
+      }
+      if (!found.size || token !== gen || !key || offline) return;
+      const changed = [];
+      const next = items.map(x => {
+        const f = found.get(x.id);
+        if (!f || window.Logos.key(x.title) !== f.k || x.logoFor === f.k) return x;
+        const y = Object.assign({}, x, { logo: f.d, logoFor: f.k });
+        changed.push(y);
+        return y;
+      });
+      if (!changed.length) return;
+      try { await persist(next); } catch (e) { return; /* conflit ou hors ligne : prochaine ouverture */ }
+      changed.filter(y => y.logo).forEach(y => {
+        document.querySelectorAll(`.item[data-id="${CSS.escape(y.id)}"] .avatar, .mini[data-go="${CSS.escape(y.id)}"] .avatar`).forEach(a => { a.outerHTML = avatar(y); });
+        if (y.id === selectedId) { const a = document.querySelector('.detail-top .avatar'); if (a) a.outerHTML = avatar(y, 'xl'); }
+      });
+    })().finally(() => { logoRun = null; if (logoAgain) { logoAgain = false; setTimeout(fillLogos, 300); } });
+    return logoRun;
+  }
   function favHost(u) {
     const h = hostOf(safeUrl(u));
     return /^[a-z0-9.-]+\.[a-z]{2,}$/i.test(h) ? h.toLowerCase() : '';
@@ -331,6 +363,7 @@
     setTimeout(() => {
       show('shell');
       renderShell();
+      setTimeout(fillLogos, 1500);
       if (fromMaster && Q.mode(user.uid, envelope.salt) === 'master' && !ls.get('veyl.onboard.' + user.uid, false)) setTimeout(() => unlockModeSheet(true), 500);
       else dropRawSoon();
     }, 260);
@@ -398,7 +431,7 @@
     } catch (e) { /* rien */ }
   }
   async function mutate(next, okText) {
-    try { await persist(next); if (okText) toast(okText); renderShell(); return true; }
+    try { await persist(next); if (okText) toast(okText); renderShell(); setTimeout(fillLogos, 200); return true; }
     catch (err) { toast(C.errorMessage(err), 'err'); return false; }
   }
   function paintSync(state) {
@@ -735,6 +768,7 @@
         notes: draft.notes || '', category: cat, favorite: fav, customFields: fields, updated: Date.now(),
       };
       if (type === 'login' && draft.totp) next.totp = draft.totp.trim();
+      if (type === 'login' && x && x.logoFor === window.Logos.key(title)) { next.logo = x.logo; next.logoFor = x.logoFor; }
       const btn = s.el.querySelector('#edSave');
       setBusy(btn, true);
       const list = x ? items.map(i => i.id === x.id ? next : i) : items.concat(next);
